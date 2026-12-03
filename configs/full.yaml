@@ -1,0 +1,58 @@
+# EEG-to-Speech v0.1 full config (20 subjects, 440 sentences)
+seed: 42
+
+data:
+  mode: "n400"
+  data_root: "data/raw/n400"
+  subjects: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
+  max_sentences: 440
+  sample_rate_eeg: 512
+  num_channels: 128
+  max_duration_sec: 3.0
+  sample_rate_audio: 22050
+  n_fft: 1024
+  hop_length: 256
+  win_length: 1024
+  n_mels: 80
+
+preprocess:
+  bandpass_low_hz: 1.0
+  bandpass_high_hz: 45.0
+  notch_hz: 50.0
+  car_reference: true
+  zscore_per_channel: true
+  run_ica: false
+
+model:
+  spatial_channels: 64
+  encoder_dim: 256
+  s4_layers: 6
+  s4_state_dim: 64
+  temporal_downsample: 4
+  vocab_size: 45
+  text_embed_dim: 384
+  text_encoder: "sentence-transformers/all-MiniLM-L6-v2"
+
+loss:
+  weight_ctc: 1.0
+  weight_contrastive: 0.5
+  weight_mel: 1.0
+  contrastive_temp: 0.07
+
+vocoder:
+  backend: "hifigan"
+  pretrained_source: "speechbrain/tts-hifigan-ljspeech"
+  freeze: true
+
+train:
+  batch_size: 16
+  epochs: 30
+  max_steps: null
+  lr: 5.0e-4
+  device: "auto"
+  output_dir: "outputs/full"
+
+eval:
+  results_csv: "results/full_eval.csv"
+  with_cer: true
+  whisper_model: "base"

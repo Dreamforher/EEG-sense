@@ -1,0 +1,58 @@
+# EEG-to-Speech v0.1 small verification config (1 subject, 20 sentences)
+seed: 42
+
+data:
+  mode: "dummy"                 # "n400" when real dataset is ready, "dummy" for pipeline smoke test
+  data_root: "data/raw/n400"    # Expected root directory for N400 dataset
+  subjects: [1]
+  max_sentences: 20
+  sample_rate_eeg: 512          # Hz
+  num_channels: 128
+  max_duration_sec: 3.0         # T_eeg = 512 * 3.0 = 1536 samples (pad/truncate to fixed length)
+  sample_rate_audio: 22050      # Hz
+  n_fft: 1024
+  hop_length: 256               # T_mel ≈ 259 frames for 3.0s audio
+  win_length: 1024
+  n_mels: 80
+
+preprocess:
+  bandpass_low_hz: 1.0
+  bandpass_high_hz: 45.0
+  notch_hz: 50.0
+  car_reference: true
+  zscore_per_channel: true
+  run_ica: false                # v0.1 skips ICA (TODO for v0.2)
+
+model:
+  spatial_channels: 64
+  encoder_dim: 256
+  s4_layers: 4
+  s4_state_dim: 64
+  temporal_downsample: 4        # 512 Hz -> 128 Hz (T' = T_eeg // 4)
+  vocab_size: 45                # Phoneme vocabulary size (incl. CTC blank=0)
+  text_embed_dim: 384           # Matches dummy or all-MiniLM-L6-v2
+  text_encoder: "dummy"         # "dummy" | "sentence-transformers/all-MiniLM-L6-v2"
+
+loss:
+  weight_ctc: 1.0
+  weight_contrastive: 0.5
+  weight_mel: 1.0
+  contrastive_temp: 0.07
+
+vocoder:
+  backend: "hifigan"            # "hifigan" | "mel_only"
+  pretrained_source: "speechbrain/tts-hifigan-ljspeech"
+  freeze: true
+
+train:
+  batch_size: 4
+  epochs: 2
+  max_steps: 20
+  lr: 1.0e-3
+  device: "auto"                # "auto" | "cuda" | "cpu"
+  output_dir: "outputs/small"
+
+eval:
+  results_csv: "results/small_eval.csv"
+  with_cer: false               # Enable --with-cer when Whisper weights are available
+  whisper_model: "tiny"

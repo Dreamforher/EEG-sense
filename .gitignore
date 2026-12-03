@@ -1,0 +1,42 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+env/
+
+# Data & raw EEG (never commit raw datasets)
+data/raw/
+data/processed/
+*.edf
+*.bdf
+*.set
+*.fdt
+*.fif
+*.mat
+*.npy
+*.npz
+*.h5
+*.hdf5
+
+# Checkpoints, audio & evaluation outputs
+checkpoints/
+outputs/
+results/
+logs/
+*.pt
+*.pth
+*.ckpt
+*.wav
+*.flac
+*.png
+*.jpg
+
+# IDE & OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
